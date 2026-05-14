@@ -11,6 +11,14 @@ const HEATMAP_GRID = Array.from({ length: 8 }, (_, r) =>
 
 const ZONE_LABELS = ["Entrance", "Produce", "Dairy", "Bakery", "Checkout", "Frozen", "Electronics", "Exit"];
 
+type CongestionZone = {
+  id: string;
+  zone: string;
+  density: number;
+  prediction: number;
+  trend: "increasing" | "stable" | "decreasing";
+};
+
 function getHeatColor(val: number) {
   if (val > 80) return "bg-red-500/70";
   if (val > 60) return "bg-orange-500/50";
@@ -20,7 +28,7 @@ function getHeatColor(val: number) {
 }
 
 export default function CrowdPage() {
-  const [congestion, setCongestion] = useState<any[]>([]);
+  const [congestion, setCongestion] = useState<CongestionZone[]>([]);
   const [heatmap, setHeatmap] = useState(HEATMAP_GRID);
   const [loading, setLoading] = useState(true);
 

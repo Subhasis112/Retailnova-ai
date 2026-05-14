@@ -26,12 +26,16 @@ const CATEGORY_SHARE = [
   { name: "Other", value: 13, color: "#8b5cf6" },
 ];
 
-const ChartTooltip = ({ active, payload, label }: any) => {
+type ChartPayload = { value: number | string; name: string };
+type WeeklyMetric = { day: string; revenue: number; customers: number };
+type AnalyticsApiMetric = { timestamp: string; value: number };
+
+const ChartTooltip = ({ active, payload, label }: { active?: boolean; payload?: ChartPayload[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="glass-strong p-3 shadow-xl text-xs">
       <p className="text-slate-400 mb-1">{label}</p>
-      {payload.map((p: any, i: number) => (
+      {payload.map((p, i) => (
         <p key={i} className="text-white font-medium">{p.name}: {typeof p.value === "number" && p.value > 1000 ? formatCurrency(p.value) : p.value}</p>
       ))}
     </div>
@@ -39,7 +43,7 @@ const ChartTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function AnalyticsPage() {
-  const [weekly, setWeekly] = useState<any[]>([]);
+  const [weekly, setWeekly] = useState<WeeklyMetric[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [demandForecast, setDemandForecast] = useState(DEMAND_FORECAST);
@@ -49,7 +53,7 @@ export default function AnalyticsPage() {
       api.get('/analytics')
         .then(res => {
           const data = res.data;
-          const formatted = (data.data || []).map((d: any) => ({
+          const formatted = (data.data || []).map((d: AnalyticsApiMetric) => ({
             day: new Date(d.timestamp).toLocaleDateString('en-US', { weekday: 'short' }),
             revenue: d.value,
             customers: Math.floor(d.value / 40)
@@ -64,13 +68,21 @@ export default function AnalyticsPage() {
           setLoading(false);
         });
       
-      api.get('/ai')
-        .then(res => {
-          if (res.data?.data?.length > 0) {
-            // Process AI demand forecast if exists
-            // setDemandForecast(processedData);
-          }
-        }).catch(() => {});
+      Promise.all(
+        DEMAND_FORECAST.map((item) =>
+          api.post('/ai/demand-forecast', {
+            category: item.category,
+            current_stock: item.current,
+          }).then((res) => ({
+            category: res.data.data.category,
+            current: res.data.data.current_stock,
+            predicted: res.data.data.predicted_demand,
+            confidence: Math.round(res.data.data.confidence),
+          }))
+        )
+      )
+        .then(setDemandForecast)
+        .catch(() => setDemandForecast(DEMAND_FORECAST));
     });
   }, []);
 

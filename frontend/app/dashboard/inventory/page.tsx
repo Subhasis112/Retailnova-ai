@@ -4,8 +4,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { Boxes, Package, AlertTriangle, TrendingUp, Search, Filter, ArrowUpDown } from "lucide-react";
 
+type InventoryItem = {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  stock: number;
+  capacity: number;
+  price: number;
+  status: "normal" | "low" | "critical";
+};
+
 export default function InventoryPage() {
-  const [inventory, setInventory] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

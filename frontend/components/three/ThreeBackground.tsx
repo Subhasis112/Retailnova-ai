@@ -5,18 +5,23 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Float, MeshDistortMaterial, MeshWobbleMaterial, Sphere } from "@react-three/drei";
 
+function seededValue(seed: number) {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
 /* ============ Floating Data Cubes ============ */
 function FloatingCubes({ count = 12 }) {
   const cubes = useMemo(() => {
-    return Array.from({ length: count }, () => ({
+    return Array.from({ length: count }, (_, i) => ({
       position: [
-        (Math.random() - 0.5) * 30,
-        (Math.random() - 0.5) * 20,
-        (Math.random() - 0.5) * 15,
+        (seededValue(i + 1) - 0.5) * 30,
+        (seededValue(i + 101) - 0.5) * 20,
+        (seededValue(i + 201) - 0.5) * 15,
       ] as [number, number, number],
-      scale: Math.random() * 0.5 + 0.2,
-      speed: Math.random() * 0.5 + 0.2,
-      color: Math.random() > 0.5 ? "#00e5ff" : "#a855f7",
+      scale: seededValue(i + 301) * 0.5 + 0.2,
+      speed: seededValue(i + 401) * 0.5 + 0.2,
+      color: seededValue(i + 501) > 0.5 ? "#00e5ff" : "#a855f7",
     }));
   }, [count]);
 
@@ -57,9 +62,9 @@ function NeuralGrid() {
     const points: THREE.Vector3[] = [];
     for (let i = 0; i < 40; i++) {
       points.push(new THREE.Vector3(
-        (Math.random() - 0.5) * 40,
-        (Math.random() - 0.5) * 30,
-        (Math.random() - 0.5) * 10
+        (seededValue(i + 601) - 0.5) * 40,
+        (seededValue(i + 701) - 0.5) * 30,
+        (seededValue(i + 801) - 0.5) * 10
       ));
     }
 
@@ -89,12 +94,10 @@ function NeuralGrid() {
           <bufferGeometry attach="geometry">
             <bufferAttribute
               attach="attributes-position"
-              count={2}
-              array={new Float32Array([
+              args={[new Float32Array([
                 nodes[i].x, nodes[i].y, nodes[i].z,
                 nodes[j].x, nodes[j].y, nodes[j].z,
-              ])}
-              itemSize={3}
+              ]), 3]}
             />
           </bufferGeometry>
           <lineBasicMaterial
@@ -119,13 +122,13 @@ function NeuralGrid() {
 function DataStreams() {
   const count = 20;
   const lines = useMemo(() => {
-    return Array.from({ length: count }, () => ({
-      x: (Math.random() - 0.5) * 50,
-      z: (Math.random() - 0.5) * 20,
-      speed: Math.random() * 0.2 + 0.1,
-      length: Math.random() * 10 + 5,
+    return Array.from({ length: count }, (_, i) => ({
+      x: (seededValue(i + 901) - 0.5) * 50,
+      z: (seededValue(i + 1001) - 0.5) * 20,
+      speed: seededValue(i + 1101) * 0.2 + 0.1,
+      length: seededValue(i + 1201) * 10 + 5,
     }));
-  }, []);
+  }, [count]);
 
   const meshRef = useRef<THREE.Group>(null);
 

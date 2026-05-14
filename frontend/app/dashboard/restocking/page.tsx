@@ -3,8 +3,26 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Zap, Clock, User, CheckCircle, ArrowRight } from "lucide-react";
 
+type InventoryItem = {
+  id: string;
+  name: string;
+  category: string;
+  status: "normal" | "low" | "critical";
+  shelf?: { zone?: string };
+};
+
+type RestockTask = {
+  id: string;
+  shelf: string;
+  urgency: number;
+  items: string[];
+  assignee: string;
+  eta: string;
+  status: "urgent" | "pending" | "in-progress" | "completed";
+};
+
 export default function RestockingPage() {
-  const [tasks, setTasks] = useState<any[]>([]);
+  const [tasks, setTasks] = useState<RestockTask[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -12,10 +30,10 @@ export default function RestockingPage() {
       api.get('/inventory')
         .then(res => {
           const inventory = res.data.data || [];
-          const critical = inventory.filter((i: any) => i.status === 'critical' || i.status === 'low');
-          const mappedTasks = critical.map((item: any, idx: number) => ({
+          const critical = inventory.filter((i: InventoryItem) => i.status === 'critical' || i.status === 'low');
+          const mappedTasks = critical.map((item: InventoryItem, idx: number) => ({
             id: item.id,
-            shelf: `${item.shelf?.zone || 'A' + (idx+1)} - ${item.category?.name || 'General'}`,
+            shelf: `${item.shelf?.zone || 'A' + (idx+1)} - ${item.category || 'General'}`,
             urgency: item.status === 'critical' ? 95 : 70,
             items: [item.name],
             assignee: "Staff #" + (Math.floor(Math.random() * 10) + 1),

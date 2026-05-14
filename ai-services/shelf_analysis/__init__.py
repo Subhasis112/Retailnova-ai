@@ -1,0 +1,3 @@
+from .shelf_detector import detector
+
+__all__ = ["detector"]

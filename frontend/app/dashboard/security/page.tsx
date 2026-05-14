@@ -3,24 +3,41 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Shield, Camera, AlertTriangle, Eye, Activity, Users, Lock, Bell } from "lucide-react";
 
-const INCIDENTS = [
+type SecurityIncident = {
+  id: string | number;
+  type: string;
+  zone: string;
+  risk: "High" | "Medium" | "Low";
+  time: string;
+  status: "Investigating" | "Monitoring" | "Resolved" | "Cleared";
+};
+
+const INCIDENTS: SecurityIncident[] = [
   { id: 1, type: "Unusual Movement", zone: "Electronics", risk: "High", time: "2 min ago", status: "Investigating" },
   { id: 2, type: "Loitering Detected", zone: "Checkout", risk: "Medium", time: "8 min ago", status: "Monitoring" },
   { id: 3, type: "Unauthorized Access", zone: "Storage Room", risk: "High", time: "15 min ago", status: "Resolved" },
   { id: 4, type: "Crowd Anomaly", zone: "Entrance", risk: "Low", time: "22 min ago", status: "Cleared" },
 ];
 
+type AiSecurityPrediction = {
+  id: string;
+  type?: string;
+  title?: string;
+  location?: string;
+  confidence: number;
+};
+
 export default function SecurityPage() {
-  const [incidents, setIncidents] = useState<any[]>([]);
+  const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     import('@/lib/api').then(({ default: api }) => {
       api.get('/ai')
         .then(res => {
-          const aiData = res.data.data || [];
-          const securityAlerts = aiData.filter((a: any) => a.type === 'security' || a.confidence > 90);
-          const mappedIncidents = securityAlerts.map((a: any, idx: number) => ({
+          const aiData = (res.data.data || []) as AiSecurityPrediction[];
+          const securityAlerts = aiData.filter((a) => a.type === 'security' || a.confidence > 90);
+          const mappedIncidents: SecurityIncident[] = securityAlerts.map((a) => ({
             id: a.id,
             type: a.title || "AI Detected Anomaly",
             zone: a.location || "Store Area",

@@ -6,6 +6,7 @@ import {
   TrendingUp, TrendingDown, DollarSign, Users, Eye,
   ShoppingCart, AlertTriangle, Zap, Activity,
   ArrowUpRight, Brain, BarChart3, Package,
+  type LucideIcon,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
@@ -24,7 +25,7 @@ const PIE_COLORS = ["#00e5ff", "#a855f7", "#22d3ee", "#ec4899", "#10b981", "#f59
 
 /* ============ Animated Stat Card ============ */
 function StatCard({ icon: Icon, label, value, change, positive, color, index }: {
-  icon: React.ElementType; label: string; value: string; change: string;
+  icon: LucideIcon; label: string; value: string; change: string;
   positive: boolean; color: string; index: number;
 }) {
   return (
@@ -88,8 +89,9 @@ export default function DashboardPage() {
           // Process shelves data if exists
         }
 
-        if (crowdRes?.data?.data?.length > 0) {
-          setCongestion(crowdRes.data.data);
+        const crowdData = crowdRes?.data?.data;
+        if (crowdData?.length > 0) {
+          setCongestion(crowdData);
         }
 
       } catch (error) {
@@ -100,12 +102,16 @@ export default function DashboardPage() {
     fetchDashboardData();
 
     // Setup socket for real-time updates
-    const { getSocket } = require('@/lib/socket');
-    const socket = getSocket();
+    let socketCleanup = () => {};
+    import('@/lib/socket').then(({ getSocket }) => {
+      const socket = getSocket();
+      const handleAnalyticsUpdate = (data: { revenue?: number; customers?: number }) => {
+        if (data.revenue) setLiveRevenue(data.revenue);
+        if (data.customers) setLiveCustomers(data.customers);
+      };
 
-    socket.on('analytics_update', (data: any) => {
-      if (data.revenue) setLiveRevenue(data.revenue);
-      if (data.customers) setLiveCustomers(data.customers);
+      socket.on('analytics_update', handleAnalyticsUpdate);
+      socketCleanup = () => socket.off('analytics_update', handleAnalyticsUpdate);
     });
 
     const interval = setInterval(() => {
@@ -114,7 +120,7 @@ export default function DashboardPage() {
     }, 3000);
     return () => {
       clearInterval(interval);
-      socket.off('analytics_update');
+      socketCleanup();
     };
   }, []);
 

@@ -5,6 +5,11 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Sphere, MeshDistortMaterial, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
 
+function seededValue(seed: number) {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
 function RotatingRing() {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -30,13 +35,13 @@ function RotatingRing() {
 
 function DataPoints() {
   const points = useMemo(() => {
-    return Array.from({ length: 50 }, () => ({
+    return Array.from({ length: 50 }, (_, i) => ({
       position: [
-        (Math.random() - 0.5) * 15,
-        (Math.random() - 0.5) * 15,
-        (Math.random() - 0.5) * 15,
+        (seededValue(i + 1) - 0.5) * 15,
+        (seededValue(i + 101) - 0.5) * 15,
+        (seededValue(i + 201) - 0.5) * 15,
       ] as [number, number, number],
-      scale: Math.random() * 0.1 + 0.05,
+      scale: seededValue(i + 301) * 0.1 + 0.05,
     }));
   }, []);
 

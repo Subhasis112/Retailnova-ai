@@ -17,6 +17,17 @@ const CAMERA_FEEDS = [
   { id: "cam6", name: "Electronics - Zone F", status: "active", detections: 1, zone: "A6" },
 ];
 
+type ShelfInventoryItem = {
+  id: string;
+  stock: number;
+  capacity: number;
+  status: "normal" | "low" | "critical" | "optimal";
+  product?: { name?: string };
+  section?: string;
+  shelf?: { zone?: string };
+  aisle?: string;
+};
+
 function CameraFeed({ cam, index }: { cam: typeof CAMERA_FEEDS[0]; index: number }) {
   const [pulse, setPulse] = useState(false);
   useEffect(() => {
@@ -91,7 +102,7 @@ function CameraFeed({ cam, index }: { cam: typeof CAMERA_FEEDS[0]; index: number
 
 export default function VisionPage() {
   const [selectedView, setSelectedView] = useState<"grid" | "analytics">("grid");
-  const [shelves, setShelves] = useState<any[]>([]);
+  const [shelves, setShelves] = useState<ShelfInventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

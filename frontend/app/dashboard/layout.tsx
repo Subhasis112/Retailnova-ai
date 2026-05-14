@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,11 +33,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const { sidebarOpen, toggleSidebar, alerts, unreadAlerts, markAllAlertsRead, addAlert, user } = useAppStore();
   const [showNotifications, setShowNotifications] = useState(false);
-  const [mobileSidebar, setMobileSidebar] = useState(false);
-
-  useEffect(() => {
-    setMobileSidebar(false);
-  }, [pathname]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#030712] font-[family-name:var(--font-space)]">

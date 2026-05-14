@@ -28,6 +28,8 @@ class ShelfDetector:
             "aisle": "A4",
             "occupancy": 15.2,
             "status": "critical",
+            "detected_items": 3,
+            "empty_slots": 17,
             "message": "Immediate restocking required"
         }
 

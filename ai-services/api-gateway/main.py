@@ -41,7 +41,7 @@ def health_check():
     }
 
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Optional
 
 class DemandQuery(BaseModel):
     category: str
@@ -49,16 +49,20 @@ class DemandQuery(BaseModel):
 
 @app.post("/api/v1/demand-forecast")
 def predict_demand(query: DemandQuery):
-    # Mocking actual ML inference
-    predicted = int(query.current_stock * 1.2) if query.category in ['Beverages', 'Produce'] else int(query.current_stock * 0.9)
+    high_velocity_categories = {"beverages", "produce", "bakery"}
+    predicted = int(query.current_stock * 1.25) if query.category.lower() in high_velocity_categories else int(query.current_stock * 0.92)
+    recommendation = "Restock soon" if predicted > query.current_stock else "Adequate"
     return {
         "category": query.category,
+        "current_stock": query.current_stock,
         "predicted_demand": predicted,
-        "confidence": 89.5
+        "confidence": 89.5,
+        "recommendation": recommendation
     }
 
 class VoiceQuery(BaseModel):
     text: str
+    language: Optional[str] = "en"
 
 @app.post("/api/v1/voice-assistant")
 def process_voice(query: VoiceQuery):
@@ -69,28 +73,64 @@ def process_voice(query: VoiceQuery):
     if "where" in text and "milk" in text:
         intent = "navigation"
         response = "Milk is located in Aisle 4, Dairy Section."
+        route_hint = {"aisle": "A4", "shelf": "Dairy Section"}
     elif "stock" in text or "inventory" in text:
         intent = "inventory_check"
         response = "We currently have adequate stock for most items. Would you like to check a specific product?"
+        route_hint = None
+    elif "busy" in text or "crowd" in text or "checkout" in text:
+        intent = "crowd_status"
+        response = "Checkout is the busiest area right now. Use self-checkout for the shortest wait."
+        route_hint = {"aisle": "Checkout", "shelf": "Self-checkout Lane 4"}
+    else:
+        route_hint = None
     
     return {
         "intent": intent,
         "response": response,
-        "confidence": 95.0
+        "confidence": 95.0,
+        "language": query.language or "en",
+        "routeHint": route_hint
     }
 
 @app.get("/api/v1/crowd-analysis")
 def analyze_crowd():
     return {
         "zones": [
-            {"zone": "Checkout", "density": 85, "trend": "increasing"},
-            {"zone": "Produce", "density": 45, "trend": "stable"}
+            {"zone": "Checkout", "density": 85, "prediction": 91, "trend": "increasing"},
+            {"zone": "Produce", "density": 45, "prediction": 52, "trend": "stable"},
+            {"zone": "Dairy", "density": 38, "prediction": 44, "trend": "increasing"},
+            {"zone": "Bakery", "density": 62, "prediction": 58, "trend": "decreasing"}
         ]
     }
 
+class ShelfDetectionQuery(BaseModel):
+    image_url: Optional[str] = None
+    aisle: Optional[str] = None
+    current_stock: Optional[int] = None
+    capacity: Optional[int] = None
+
 @app.post("/api/v1/shelf-detection")
-def detect_shelf(image_url: Optional[str] = None):
-    return shelf_detector.detect_from_url(image_url or "mock_url")
+def detect_shelf(query: ShelfDetectionQuery):
+    if query.current_stock is not None and query.capacity:
+        occupancy = round((query.current_stock / query.capacity) * 100, 1)
+        if occupancy < 15:
+            status = "critical"
+        elif occupancy < 40:
+            status = "low"
+        else:
+            status = "optimal"
+
+        return {
+            "aisle": query.aisle or "Unknown",
+            "occupancy": occupancy,
+            "status": status,
+            "detected_items": query.current_stock,
+            "empty_slots": max(query.capacity - query.current_stock, 0),
+            "message": "Immediate restocking required" if status == "critical" else "Shelf condition monitored"
+        }
+
+    return shelf_detector.detect_from_url(query.image_url or "mock_url")
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))

@@ -4,14 +4,12 @@ import { motion } from "framer-motion";
 import { Thermometer, Leaf, Zap, Droplets, Recycle, TrendingDown } from "lucide-react";
 
 export default function SustainabilityPage() {
-  const [metrics, setMetrics] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     import('@/lib/api').then(({ default: api }) => {
       api.get('/analytics')
         .then(res => {
-          setMetrics(res.data.data || []);
           setLoading(false);
         })
         .catch(() => setLoading(false));
