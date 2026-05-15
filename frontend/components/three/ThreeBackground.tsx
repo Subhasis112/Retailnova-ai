@@ -185,16 +185,38 @@ function Scene() {
 
 export default function ThreeBackground() {
   return (
-    <div className="fixed inset-0 -z-10 bg-[#030712]">
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        zIndex: -10,
+        overflow: "hidden",
+        background: "#030712",
+        pointerEvents: "none",
+      }}
+    >
       <Canvas
         camera={{ position: [0, 0, 20], fov: 50 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
+        style={{ width: "100%", height: "100%", display: "block" }}
       >
         <Scene />
       </Canvas>
       {/* Overlay Glow */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(3,7,18,0.8)_100%)]" />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          background:
+            "radial-gradient(circle at center, transparent 0%, rgba(3,7,18,0.8) 100%)",
+        }}
+      />
     </div>
   );
 }
+

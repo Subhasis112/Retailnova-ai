@@ -14,7 +14,7 @@ const ThreeBackground = dynamic(
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen relative">
+    <main className="min-h-screen relative overflow-x-hidden">
       <ThreeBackground />
       <Navbar />
       <HeroSection />

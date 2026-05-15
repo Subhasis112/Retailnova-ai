@@ -60,23 +60,24 @@ function DataPoints() {
 export default function HeroVisualization() {
   return (
     <div className="w-full h-full">
-      <Canvas>
-        <PerspectiveCamera makeDefault position={[0, 0, 20]} />
-        <ambientLight intensity={0.5} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#00e5ff" />
-        
-        <Float speed={2} rotationIntensity={0.5} floatIntensity={1}>
+      <Canvas dpr={[1, 1.5]} gl={{ antialias: true }}>
+        <PerspectiveCamera makeDefault position={[0, 0, 14]} fov={55} />
+        <ambientLight intensity={0.6} />
+        <pointLight position={[10, 10, 10]} intensity={1.2} color="#00e5ff" />
+        <pointLight position={[-8, -8, 5]} intensity={0.4} color="#a855f7" />
+
+        <Float speed={2} rotationIntensity={0.4} floatIntensity={1.2}>
           <Sphere args={[4, 64, 64]}>
             <MeshDistortMaterial
               color="#00e5ff"
               emissive="#00e5ff"
-              emissiveIntensity={0.5}
+              emissiveIntensity={0.6}
               distort={0.4}
               speed={2}
               roughness={0}
               metalness={1}
               transparent
-              opacity={0.3}
+              opacity={0.35}
             />
           </Sphere>
         </Float>
